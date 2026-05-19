@@ -1,0 +1,421 @@
+{
+	"info": {
+		"_postman_id": "agendamento-consultas-api",
+		"name": "API Agendamento de Consultas",
+		"description": "Collection completa da API de Agendamento de Consultas com Laravel + Sanctum.\n\n**Como usar:**\n1. Importe esta collection no Postman\n2. Importe também o Environment `Agendamento - Local`\n3. Rode primeiro `Register` ou `Login` — o token é salvo automaticamente\n4. Todas as rotas protegidas já usam o token automaticamente",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000/api",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "🔐 Auth",
+			"item": [
+				{
+					"name": "Register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const json = pm.response.json();",
+									"if (json.success && json.data && json.data.token) {",
+									"    pm.collectionVariables.set('token', json.data.token);",
+									"    console.log('Token salvo:', json.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"João Silva\",\n    \"email\": \"joao@email.com\",\n    \"password\": \"123456\",\n    \"password_confirmation\": \"123456\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{base_url}}/register",
+							"host": ["{{base_url}}"],
+							"path": ["register"]
+						},
+						"description": "Cadastra um novo usuário (paciente) e retorna o token de autenticação.\n\nO token é salvo automaticamente na variável `{{token}}`."
+					},
+					"response": [
+						{
+							"name": "201 - Sucesso",
+							"originalRequest": {
+								"method": "POST",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"João Silva\",\n    \"email\": \"joao@email.com\",\n    \"password\": \"123456\",\n    \"password_confirmation\": \"123456\"\n}"
+								},
+								"url": { "raw": "{{base_url}}/register" }
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": true,\n    \"message\": \"Usuário cadastrado com sucesso.\",\n    \"data\": {\n        \"user\": {\n            \"id\": 1,\n            \"name\": \"João Silva\",\n            \"email\": \"joao@email.com\",\n            \"created_at\": \"2025-06-10T10:00:00.000000Z\"\n        },\n        \"token\": \"1|abc123...\"\n    }\n}"
+						},
+						{
+							"name": "422 - Validação",
+							"status": "Unprocessable Entity",
+							"code": 422,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": false,\n    \"message\": \"Erro de validação.\",\n    \"errors\": {\n        \"email\": [\"Este e-mail já está em uso.\"]\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const json = pm.response.json();",
+									"if (json.success && json.data && json.data.token) {",
+									"    pm.collectionVariables.set('token', json.data.token);",
+									"    console.log('Token salvo:', json.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"joao@email.com\",\n    \"password\": \"123456\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": ["{{base_url}}"],
+							"path": ["login"]
+						},
+						"description": "Autentica o usuário e retorna o token.\n\nO token é salvo automaticamente na variável `{{token}}`."
+					},
+					"response": [
+						{
+							"name": "200 - Sucesso",
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": true,\n    \"message\": \"Login realizado com sucesso.\",\n    \"data\": {\n        \"user\": {\n            \"id\": 1,\n            \"name\": \"João Silva\",\n            \"email\": \"joao@email.com\"\n        },\n        \"token\": \"1|abc123...\"\n    }\n}"
+						},
+						{
+							"name": "401 - Credenciais inválidas",
+							"status": "Unauthorized",
+							"code": 401,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": false,\n    \"message\": \"Credenciais inválidas.\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/logout",
+							"host": ["{{base_url}}"],
+							"path": ["logout"]
+						},
+						"description": "Invalida o token atual do usuário."
+					},
+					"response": [
+						{
+							"name": "200 - Sucesso",
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": true,\n    \"message\": \"Logout realizado com sucesso.\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "👨‍⚕️ Profissionais",
+			"item": [
+				{
+					"name": "Listar Profissionais",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/professionals",
+							"host": ["{{base_url}}"],
+							"path": ["professionals"]
+						},
+						"description": "Retorna todos os profissionais cadastrados."
+					},
+					"response": [
+						{
+							"name": "200 - Sucesso",
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": true,\n    \"data\": [\n        {\n            \"id\": 1,\n            \"name\": \"Dr. Carlos Souza\",\n            \"specialty\": \"Cardiologia\"\n        },\n        {\n            \"id\": 2,\n            \"name\": \"Dra. Ana Lima\",\n            \"specialty\": \"Dermatologia\"\n        }\n    ]\n}"
+						}
+					]
+				},
+				{
+					"name": "Cadastrar Profissional",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Dra. Ana Lima\",\n    \"specialty\": \"Dermatologia\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{base_url}}/professionals",
+							"host": ["{{base_url}}"],
+							"path": ["professionals"]
+						},
+						"description": "Cadastra um novo profissional."
+					},
+					"response": [
+						{
+							"name": "201 - Criado",
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": true,\n    \"message\": \"Profissional cadastrado com sucesso.\",\n    \"data\": {\n        \"id\": 1,\n        \"name\": \"Dra. Ana Lima\",\n        \"specialty\": \"Dermatologia\"\n    }\n}"
+						},
+						{
+							"name": "422 - Validação",
+							"status": "Unprocessable Entity",
+							"code": 422,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": false,\n    \"message\": \"Erro de validação.\",\n    \"errors\": {\n        \"name\": [\"O nome é obrigatório.\"],\n        \"specialty\": [\"A especialidade é obrigatória.\"]\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Detalhar Profissional",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/professionals/1",
+							"host": ["{{base_url}}"],
+							"path": ["professionals", "1"]
+						},
+						"description": "Retorna os dados de um profissional específico."
+					},
+					"response": [
+						{
+							"name": "200 - Sucesso",
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": true,\n    \"data\": {\n        \"id\": 1,\n        \"name\": \"Dr. Carlos Souza\",\n        \"specialty\": \"Cardiologia\"\n    }\n}"
+						},
+						{
+							"name": "404 - Não encontrado",
+							"status": "Not Found",
+							"code": 404,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": false,\n    \"message\": \"Registro não encontrado.\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "📅 Agendamentos",
+			"item": [
+				{
+					"name": "Listar Agendamentos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/appointments",
+							"host": ["{{base_url}}"],
+							"path": ["appointments"],
+							"query": [
+								{
+									"key": "date",
+									"value": "2025-06-15",
+									"description": "Filtrar por data (opcional)",
+									"disabled": true
+								},
+								{
+									"key": "professional_id",
+									"value": "1",
+									"description": "Filtrar por profissional (opcional)",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Lista todos os agendamentos do usuário autenticado.\n\n**Filtros opcionais (desative/ative as query params):**\n- `?date=2025-06-15` — filtra por data\n- `?professional_id=1` — filtra por profissional\n- Podem ser combinados: `?date=2025-06-15&professional_id=1`"
+					},
+					"response": [
+						{
+							"name": "200 - Sucesso",
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": true,\n    \"data\": [\n        {\n            \"id\": 1,\n            \"date\": \"2025-06-15\",\n            \"time\": \"09:00\",\n            \"status\": \"scheduled\",\n            \"professional\": {\n                \"id\": 1,\n                \"name\": \"Dr. Carlos Souza\",\n                \"specialty\": \"Cardiologia\"\n            }\n        }\n    ]\n}"
+						}
+					]
+				},
+				{
+					"name": "Criar Agendamento",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"professional_id\": 1,\n    \"date\": \"2025-06-15\",\n    \"time\": \"09:00\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{base_url}}/appointments",
+							"host": ["{{base_url}}"],
+							"path": ["appointments"]
+						},
+						"description": "Cria um novo agendamento.\n\n**Regras de negócio validadas:**\n- Data não pode ser no passado\n- Horário deve estar no formato HH:MM\n- Não pode haver conflito de horário com o mesmo profissional"
+					},
+					"response": [
+						{
+							"name": "201 - Criado",
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": true,\n    \"message\": \"Agendamento criado com sucesso.\",\n    \"data\": {\n        \"id\": 1,\n        \"date\": \"2025-06-15\",\n        \"time\": \"09:00\",\n        \"status\": \"scheduled\",\n        \"professional\": {\n            \"id\": 1,\n            \"name\": \"Dr. Carlos Souza\",\n            \"specialty\": \"Cardiologia\"\n        }\n    }\n}"
+						},
+						{
+							"name": "422 - Conflito de horário",
+							"status": "Unprocessable Entity",
+							"code": 422,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": false,\n    \"message\": \"Este horário já está ocupado para o profissional selecionado.\"\n}"
+						},
+						{
+							"name": "422 - Data no passado",
+							"status": "Unprocessable Entity",
+							"code": 422,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": false,\n    \"message\": \"Erro de validação.\",\n    \"errors\": {\n        \"date\": [\"Não é permitido agendar em datas passadas.\"]\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Detalhar Agendamento",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/appointments/1",
+							"host": ["{{base_url}}"],
+							"path": ["appointments", "1"]
+						},
+						"description": "Retorna os detalhes de um agendamento específico do usuário."
+					},
+					"response": [
+						{
+							"name": "200 - Sucesso",
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": true,\n    \"data\": {\n        \"id\": 1,\n        \"date\": \"2025-06-15\",\n        \"time\": \"09:00\",\n        \"status\": \"scheduled\",\n        \"professional\": {\n            \"id\": 1,\n            \"name\": \"Dr. Carlos Souza\",\n            \"specialty\": \"Cardiologia\"\n        }\n    }\n}"
+						},
+						{
+							"name": "404 - Não encontrado",
+							"status": "Not Found",
+							"code": 404,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": false,\n    \"message\": \"Agendamento não encontrado.\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Cancelar Agendamento",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/appointments/1/cancel",
+							"host": ["{{base_url}}"],
+							"path": ["appointments", "1", "cancel"]
+						},
+						"description": "Cancela um agendamento com status `scheduled`.\n\n**Regras:**\n- Só é possível cancelar agendamentos com status `scheduled`\n- O agendamento deve pertencer ao usuário autenticado"
+					},
+					"response": [
+						{
+							"name": "200 - Cancelado",
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": true,\n    \"message\": \"Agendamento cancelado com sucesso.\",\n    \"data\": {\n        \"id\": 1,\n        \"date\": \"2025-06-15\",\n        \"time\": \"09:00\",\n        \"status\": \"canceled\",\n        \"professional\": {\n            \"id\": 1,\n            \"name\": \"Dr. Carlos Souza\",\n            \"specialty\": \"Cardiologia\"\n        }\n    }\n}"
+						},
+						{
+							"name": "422 - Status inválido",
+							"status": "Unprocessable Entity",
+							"code": 422,
+							"_postman_previewlanguage": "json",
+							"body": "{\n    \"success\": false,\n    \"message\": \"Somente agendamentos com status \\\"scheduled\\\" podem ser cancelados.\"\n}"
+						}
+					]
+				}
+			]
+		}
+	]
+}
